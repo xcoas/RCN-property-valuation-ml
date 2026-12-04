@@ -1,0 +1,8 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.gml
+*.xml
+*.zip
+.DS_Store
