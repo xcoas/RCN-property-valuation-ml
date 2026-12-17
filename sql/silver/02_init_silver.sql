@@ -205,8 +205,25 @@ SELECT
 		WHEN 'nieruchomosc_budynek' THEN 'property_building'
 		ELSE NULLIF(btrim(relation_type), '')
 	END AS relation_type,
-	NULLIF(btrim(source_layer), '') AS source_layer,
-	NULLIF(btrim(ref_tag), '') AS ref_tag
+	CASE btrim(source_layer)
+		WHEN 'RCN_Transakcja' THEN 'Transaction'
+		WHEN 'RCN_Nieruchomosc' THEN 'Property'
+		WHEN 'RCN_Dzialka' THEN 'Parcel'
+		WHEN 'RCN_Lokal' THEN 'Premise'
+		WHEN 'RCN_Budynek' THEN 'Building'
+		ELSE NULLIF(btrim(source_layer), '')
+	END AS source_layer,
+	CASE btrim(ref_tag) 
+		WHEN 'adresBudynkuZLokalem' THEN 'building_with_premise_address'
+		WHEN 'lokal' THEN 'premise'
+		WHEN 'nieruchomosc' THEN 'property'
+		WHEN 'dzialka' THEN 'parcel'
+		WHEN 'budynek' THEN 'building'
+		WHEN 'adresDzialki' THEN 'parcel_address'
+		WHEN 'adresBudynku' THEN 'building_address'
+		WHEN 'podstawaPrawna' THEN 'legal_basis'
+		ELSE NULLIF(btrim(ref_tag), '')
+	END AS ref_tag
 FROM bronze.rcn_relations;
 
 CREATE INDEX IF NOT EXISTS idx_properties_gml_id
