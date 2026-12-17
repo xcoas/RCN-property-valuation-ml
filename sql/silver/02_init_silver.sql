@@ -194,7 +194,29 @@ CREATE TABLE silver.relations AS
 SELECT
 	NULLIF(btrim(source_gml_id), '') AS source_gml_id,
 	NULLIF(btrim(target_gml_id), '') AS target_gml_id,
-	NULLIF(btrim(relation_type), '') AS relation_type,
+	CASE btrim(relation_type)
+		WHEN 'dzialka_adres' THEN 'parcel_address'
+		WHEN 'transakcja_nieruchomosc' THEN 'transaction_property'
+		WHEN 'nieruchomosc_dzialka' THEN 'property_parcel'
+		WHEN 'lokal_adres' THEN 'premise_address'
+		WHEN 'budynek_adres' THEN 'building_address'
+		WHEN 'nieruchomosc_lokal' THEN 'property_premise'
+		WHEN 'transakcja_dokument' THEN 'transaction_document'
+		WHEN 'nieruchomosc_budynek' THEN 'property_building'
+		ELSE NULLIF(btrim(relation_type), '')
+	END AS relation_type,
 	NULLIF(btrim(source_layer), '') AS source_layer,
 	NULLIF(btrim(ref_tag), '') AS ref_tag
 FROM bronze.rcn_relations;
+
+CREATE INDEX IF NOT EXISTS idx_properties_gml_id
+	ON silver.properties (gml_id);
+
+CREATE INDEX IF NOT EXISTS idx_transactions_gml_id
+	ON silver.transactions (gml_id);
+
+CREATE INDEX IF NOT EXISTS idx_relations_source_gml_id
+	ON silver.relations (source_gml_id);
+
+CREATE INDEX IF NOT EXISTS idx_relations_target_gml_id
+	ON silver.relations (target_gml_id);
